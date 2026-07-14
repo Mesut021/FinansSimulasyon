@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grid Trading Simülatör | Yahoo Finance</title>
+    <meta name="description" content="Yahoo Finance gümüş piyasası üzerinde grid trading stratejisi simülasyonu.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <header class="app-header">
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-icon">📊</span>
+                <h1>Grid Trading Simülatör</h1>
+            </div>
+            <span class="header-badge">⚡ Yahoo Finance</span>
+        </div>
+    </header>
+
+    <!-- ===== MAIN ===== -->
+    <main class="app-main">
+
+        <!-- ===== SOL PANEL ===== -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-content">
+
+                <!-- Varlık Seçimi -->
+                <div class="control-section">
+                    <h3 class="section-title"><span>⚡</span> Varlık Seçimi</h3>
+                    <div class="form-group">
+                        <label for="asset-symbol">Coin</label>
+                        <select id="asset-symbol"></select>
+                    </div>
+                </div>
+
+                <!-- Tarih & Çözünürlük -->
+                <div class="control-section">
+                    <h3 class="section-title"><span>📅</span> Tarih Aralığı</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="date-start">Başlangıç</label>
+                            <input type="date" id="date-start">
+                        </div>
+                        <div class="form-group">
+                            <label for="date-end">Bitiş</label>
+                            <input type="date" id="date-end">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="data-interval">Veri Çözünürlüğü</label>
+                        <select id="data-interval"></select>
+                    </div>
+                </div>
+
+                <!-- Strateji Parametreleri -->
+                <div class="control-section">
+                    <h3 class="section-title"><span>⚙️</span> Strateji Parametreleri</h3>
+                    <div class="form-group">
+                        <label for="start-price">Başlangıç Fiyatı ($)</label>
+                        <input type="number" id="start-price" step="0.01" min="0.01" placeholder="Örn: 95000">
+                    </div>
+                    <div class="form-group">
+                        <label for="lot-count">Başlangıç Lot Sayısı</label>
+                        <input type="number" id="lot-count" min="1" step="1" placeholder="Örn: 10">
+                    </div>
+                    <div class="form-group">
+                        <label for="percentage">Yüzde Değişim (%)</label>
+                        <input type="number" id="percentage" step="0.1" min="0.1" value="5" placeholder="Örn: 5">
+                    </div>
+                    <div class="form-group">
+                        <label for="trade-multiplier">İşlem Çarpanı (Lot)</label>
+                        <input type="number" id="trade-multiplier" min="1" step="1" value="1" placeholder="Örn: 1">
+                    </div>
+                </div>
+
+                <!-- Buton -->
+                <button id="simulate-btn" class="btn-primary">
+                    <span class="btn-icon">🚀</span>
+                    <span>SİMÜLE ET</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- ===== ANA İÇERİK ===== -->
+        <section class="main-content" id="main-content">
+
+            <!-- Hoşgeldin Ekranı -->
+            <div id="welcome-state" class="welcome-state">
+                <div class="welcome-icon">📈</div>
+                <h2>Grid Trading Simülatöre Hoşgeldiniz</h2>
+                <p>Sol panelden coin, tarih aralığı ve strateji parametrelerini girin, ardından simülasyonu başlatın.</p>
+                <p class="welcome-note">⚡ Veri kaynağı: Yahoo Finance (SI=F)</p>
+            </div>
+
+            <!-- Yükleniyor -->
+            <div id="loading-state" class="loading-state hidden">
+                <div class="spinner"></div>
+                <p>Yahoo Finance'den veri çekiliyor...</p>
+            </div>
+
+            <!-- Sonuçlar -->
+            <div id="results-container" class="results-container hidden">
+
+                <!-- Özet Kartları -->
+                <div class="summary-grid" id="summary-grid"></div>
+
+                <!-- Grafik -->
+                <div class="chart-card">
+                    <div class="card-header">
+                        <h3>📈 Fiyat Grafiği & İşlem Noktaları</h3>
+                        <span id="chart-subtitle" class="card-subtitle"></span>
+                    </div>
+                    <div class="chart-wrapper" id="chart-wrapper" style="position: relative;">
+                        <div id="price-chart" style="position: absolute; top: 0; bottom: 0; left: 0; right: 0;"></div>
+                    </div>
+                </div>
+
+                <!-- İşlem Geçmişi -->
+                <div class="transactions-card">
+                    <div class="card-header">
+                        <h3>📋 İşlem Geçmişi</h3>
+                        <span id="trade-count-badge" class="trade-count-badge"></span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="transactions-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Tarih</th>
+                                    <th>İşlem Tipi</th>
+                                    <th>İşlem Fiyatı</th>
+                                    <th>Piyasa Fiyatı</th>
+                                    <th>Lot</th>
+                                    <th>Kalan Lot</th>
+                                    <th>Kümülatif Nakit</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactions-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===== TOAST BİLDİRİMLERİ ===== -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- ===== SCRIPTS ===== -->
+    <script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
+    <script src="js/dataService.js"></script>
+    <script src="js/simulator.js"></script>
+    <script src="js/chartManager.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
